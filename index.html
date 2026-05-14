@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MockModel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="h-screen overflow-hidden flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white flex flex-col h-full border-r border-[#e9e5ff] z-40">
+        <div class="p-6 flex items-center gap-3">
+            <div class="w-10 h-10 bg-[#5b34da] rounded-lg flex items-center justify-center text-white text-xl font-bold">S</div>
+            <span class="text-[#1e1b4b] font-bold text-xl">Steel</span>
+        </div>
+        
+        <nav class="flex-1 px-4 py-2 space-y-1 overflow-y-auto custom-scrollbar">
+            <button onclick="switchTab('dashboard')" class="sidebar-link active w-full flex items-center gap-3 px-3 py-2" data-tab="dashboard">
+                <i class="fa-solid fa-chart-line w-5"></i> Dashboard
+            </button>
+            
+            <p class="nav-label">Procurement</p>
+            <button onclick="switchTab('purchase-orders')" class="sidebar-link w-full flex items-center gap-3 px-3 py-2" data-tab="purchase-orders">
+                <i class="fa-solid fa-cart-shopping w-5"></i> Purchase Orders
+            </button>
+            <button onclick="switchTab('receipt-reports')" class="sidebar-link w-full flex items-center gap-3 px-3 py-2" data-tab="receipt-reports">
+                <i class="fa-solid fa-file-invoice w-5"></i> Receipt Reports
+            </button>
+
+            <p class="nav-label">Warehouse</p>
+            <button onclick="switchTab('inventory')" class="sidebar-link w-full flex items-center gap-3 px-3 py-2" data-tab="inventory">
+                <i class="fa-solid fa-warehouse w-5"></i> Inventory
+            </button>
+            <button onclick="switchTab('material-requests')" class="sidebar-link w-full flex items-center gap-3 px-3 py-2" data-tab="material-requests">
+                <i class="fa-solid fa-dolly w-5"></i> Material Requests
+            </button>
+            <button onclick="switchTab('reconciliation')" class="sidebar-link w-full flex items-center gap-3 px-3 py-2" data-tab="reconciliation">
+                <i class="fa-solid fa-clipboard-check w-5"></i> Reconciliation
+            </button>
+            <button onclick="switchTab('transfers')" class="sidebar-link w-full flex items-center gap-3 px-3 py-2" data-tab="transfers">
+                <i class="fa-solid fa-truck-ramp-box w-5"></i> Transfers
+            </button>
+
+            <p class="nav-label">External</p>
+            <button onclick="switchTab('partner-requests')" class="sidebar-link w-full flex items-center gap-3 px-3 py-2" data-tab="partner-requests">
+                <i class="fa-solid fa-handshake w-5"></i> Partner Requests
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#f6f4ff]">
+        <header class="h-16 flex items-center justify-between px-6 bg-white border-b border-[#e9e5ff]">
+            <h1 id="page-title" class="text-lg font-bold text-[#1e1b4b]">Dashboard</h1>
+            
+            <div class="flex items-center gap-4">
+                <div class="relative">
+                    <button id="bell-button" class="w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">
+                        <i class="fa-regular fa-bell"></i>
+                        <span id="notif-badge" class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full hidden"></span>
+                    </button>
+                    <div id="alert-dropdown" class="absolute right-0 mt-2 w-80 bg-white border border-[#e9e5ff] rounded-2xl shadow-xl hidden z-50 p-4">
+                        <h4 class="text-sm font-bold mb-3">Low Stock Alerts</h4>
+                        <div id="alert-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+                    </div>
+                </div>
+                
+                <button id="global-action-btn" class="px-4 py-2 text-white text-sm font-semibold flex items-center gap-2 hidden">
+                    <i class="fa-solid fa-plus text-xs"></i> Action
+                </button>
+
+                <!-- <div class="w-8 h-8 rounded-full bg-[#5b34da] text-white flex items-center justify-center font-bold text-xs cursor-pointer" onclick="alert('Profile Settings')">AD</div> -->
+            </div>
+        </header>
+
+        <!-- Filters -->
+        <div id="filter-container" class="px-6 py-4 flex gap-4 items-center flex-wrap hidden">
+            <div class="relative flex-1 max-w-md">
+                <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="search-input" oninput="debounceSearch()" placeholder="Search..." class="w-full pl-10 pr-4 py-2 bg-white border border-[#e9e5ff] rounded-xl outline-none focus:border-[#5b34da] text-sm">
+            </div>
+            <select id="status-filter" onchange="renderView()" class="px-4 py-2 bg-white border border-[#e9e5ff] rounded-xl outline-none text-sm min-w-[140px]">
+                <option value="all">All Status</option>
+            </select>
+            <input type="date" id="date-filter" onchange="renderView()" class="px-4 py-2 bg-white border border-[#e9e5ff] rounded-xl outline-none text-sm">
+            <select id="dept-filter" onchange="renderView()" class="px-4 py-2 bg-white border border-[#e9e5ff] rounded-xl outline-none text-sm min-w-[160px] hidden">
+                <option value="all">All Departments</option>
+            </select>
+        </div>
+
+        <!-- Main View -->
+        <div class="flex-1 overflow-auto p-6 custom-scrollbar" id="main-view"></div>
+    </main>
+
+    <!-- Modal -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xl overflow-hidden shadow-2xl animate-fade-in rounded-2xl">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+                <h3 id="modal-title" class="text-xl font-bold text-[#1e1b4b]">Form</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-[#5b34da] text-xl">&times;</button>
+            </div>
+            <div id="modal-content" class="p-5 max-h-[70vh] overflow-y-auto"></div>
+            <div class="p-4 bg-slate-50 flex justify-end gap-3">
+                <button onclick="closeModal()" class="px-4 py-2 text-slate-600 font-medium rounded-xl hover:bg-slate-100">Cancel</button>
+                <div id="modal-actions"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
